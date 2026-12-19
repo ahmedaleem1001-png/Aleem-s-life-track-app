@@ -1,0 +1,810 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Ultimate Life Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#050509">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LIFEOS">
+<link rel="apple-touch-icon" href="icons/lifeos-180.png">
+<link rel="icon" type="image/png" href="icons/lifeos-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root{
+ --bg:#050509;
+ --surface:#0d0d15;
+ --surface2:#141420;
+ --border:#252438;
+ --purple:#a855f7;
+ --pink:#ec4899;
+ --cyan:#00e5ff;
+ --green:#9eff75;
+ --text:#f7f5ff;
+ --muted:#858398;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:var(--bg);color:var(--text);
+ font-family:Inter,sans-serif;min-height:100vh;
+ overflow-x:hidden;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;
+ background:
+ radial-gradient(ellipse at 80% 0%,#6d28d920,transparent 35%),
+ radial-gradient(ellipse at 0% 80%,#0891b220,transparent 35%);
+ pointer-events:none;
+}
+body:after{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ opacity:.16;
+ background-image:radial-gradient(#ffffff 0.6px,transparent .6px);
+ background-size:23px 23px;
+}
+.app{min-height:100vh}
+.sidebar{
+ position:fixed;left:0;top:0;bottom:0;width:245px;
+ background:#08080e;border-right:1px solid var(--border);
+ padding:30px 18px;z-index:10;
+ display:flex;flex-direction:column;
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1.5px;margin:0 10px 45px}
+.logo span{color:var(--purple);text-shadow:0 0 20px var(--purple)}
+.menu-label{font-size:10px;letter-spacing:2px;color:#69677a;margin:20px 10px 12px}
+.nav button{
+ display:flex;align-items:center;gap:13px;width:100%;
+ padding:14px 13px;border:1px solid transparent;
+ border-radius:10px;background:transparent;color:#9693a6;
+ text-align:left;font-size:12px;margin-bottom:5px;
+ transition:.25s;
+}
+.nav button:hover,.nav button.active{
+ color:#e5c4ff;background:#a855f718;border-color:#a855f745;
+ box-shadow:0 0 22px #a855f710;
+}
+.nav-icon{width:20px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto}
+.profile{
+ display:flex;align-items:center;gap:12px;padding:14px 8px;
+ border-top:1px solid var(--border);
+}
+.avatar{
+ width:37px;height:37px;border-radius:12px;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,#9333ea,#ec4899);
+ font-weight:800;
+}
+.profile small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.main{margin-left:245px;padding:32px 38px;max-width:1650px}
+.topbar{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:15px;margin-bottom:30px;
+}
+.topbar h1{font-size:25px;letter-spacing:-1px}
+.topbar p{color:var(--muted);font-size:12px;margin-top:7px}
+.datebox{
+ background:var(--surface);border:1px solid var(--border);
+ padding:12px 16px;border-radius:10px;color:#c5c1d5;font-size:11px;
+}
+.page{display:none}
+.page.active{display:block;animation:enter .4s ease both}
+@keyframes enter{
+ from{opacity:0;transform:translateY(12px);filter:blur(3px)}
+ to{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+.hero{
+ border:1px solid #7736a8;
+ border-radius:18px;padding:30px;
+ background:
+ radial-gradient(circle at 85% 40%,#a855f730,transparent 30%),
+ linear-gradient(115deg,#171020,#10101a 60%,#101b23);
+ position:relative;overflow:hidden;
+ margin-bottom:22px;
+}
+.hero:before{
+ content:"";position:absolute;width:240px;height:240px;
+ right:30px;top:-120px;border-radius:50%;
+ border:1px solid #b36aff35;
+ box-shadow:0 0 0 35px #b36aff0b,0 0 0 70px #00e5ff07;
+}
+.hero-content{position:relative;z-index:1}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#d29aff;font-weight:700}
+.hero h2{font-size:clamp(26px,4vw,39px);letter-spacing:-1.5px;margin:12px 0}
+.hero p{font-size:12px;color:#aaa6bb}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{
+ background:linear-gradient(110deg,#9333ea,#c026d3);
+ border:1px solid #d8a0ff55;color:white;
+ padding:12px 17px;border-radius:9px;font-size:11px;
+ font-weight:700;transition:.25s;
+ box-shadow:0 0 18px #a855f72c;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 28px #a855f780}
+.btn.secondary{background:#191624;border:1px solid #343046;box-shadow:none}
+.btn.secondary:hover{border-color:var(--cyan);color:var(--cyan)}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.card{
+ background:linear-gradient(145deg,#12121c,#0c0c13);
+ border:1px solid var(--border);border-radius:14px;
+ padding:20px;transition:.3s;min-width:0;
+}
+.card:hover{border-color:#8249a8;transform:translateY(-3px);box-shadow:0 10px 35px #a855f710}
+.stat-icon{font-size:21px;margin-bottom:15px}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-value{font-size:28px;font-weight:800;margin:8px 0;letter-spacing:-1px}
+.stat-note{font-size:10px;color:var(--cyan)}
+.two-col{grid-template-columns:1.35fr 1fr;margin-bottom:17px}
+.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.section-head h3{font-size:14px}
+.section-head small{font-size:10px;color:var(--muted)}
+.progress-track{height:7px;background:#252236;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress-fill{
+ height:100%;width:0;border-radius:20px;
+ background:linear-gradient(90deg,#8135f5,#c45aff,#00e5ff);
+ box-shadow:0 0 12px #a855f7;
+ transition:width .5s ease;
+}
+.habit{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;padding:13px 0;border-bottom:1px solid #242231;
+ font-size:11px;
+}
+.habit:last-child{border:0}
+.habit input,.task input{width:17px;height:17px;accent-color:var(--purple)}
+.water-big{font-size:36px;font-weight:800;margin:15px 0 5px}
+.muted{color:var(--muted);font-size:11px;line-height:1.7}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.small-btn{
+ padding:10px 13px;border-radius:8px;
+ background:#191725;border:1px solid #343047;color:white;
+ font-size:11px;transition:.2s;
+}
+.small-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+input[type=text],input[type=number],input[type=date]{
+ width:100%;background:#090910;border:1px solid #302d40;
+ color:white;padding:12px;border-radius:8px;outline:none;
+}
+input:focus{border-color:var(--purple);box-shadow:0 0 12px #a855f725}
+label.field{display:block;font-size:11px;color:#aaa6bb;margin-bottom:8px}
+.field-wrap{margin-bottom:14px}
+.list-item{
+ display:flex;align-items:center;gap:12px;padding:13px 0;
+ border-bottom:1px solid #252333;font-size:11px;
+}
+.list-item:last-child{border:0}
+.list-item .delete{margin-left:auto;color:#777;background:none;border:0;padding:5px}
+.task.done span{text-decoration:line-through;color:#69677a}
+.task .delete:hover{color:#ff6090}
+.workout{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:15px;margin-top:10px;border-radius:10px;
+ background:#171522;border:1px solid #282438;font-size:11px;
+ gap:10px;
+}
+.workout small{display:block;color:var(--muted);margin-top:5px}
+.workout strong{color:var(--cyan)}
+.empty{font-size:11px;color:var(--muted);padding:15px 0}
+.chart-wrap{height:190px;width:100%;position:relative}
+canvas{width:100%;height:100%}
+.ring-wrap{display:flex;align-items:center;gap:22px}
+.ring{width:115px;height:115px;position:relative;flex-shrink:0}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .track{stroke:#29243a}
+.ring .value{stroke:url(#ringGradient);stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:283;transition:1s}
+.ring-center{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800}
+.achievement{
+ display:flex;align-items:center;gap:12px;padding:12px 0;
+ border-bottom:1px solid var(--border);
+}
+.achievement:last-child{border:0}
+.achievement-icon{font-size:23px}
+.achievement small{display:block;color:var(--muted);margin-top:4px;font-size:10px}
+.mobile-title{display:none}
+#toast{
+ position:fixed;bottom:25px;right:25px;z-index:50;
+ background:linear-gradient(100deg,#9333ea,#0891b2);
+ color:white;padding:14px 20px;border-radius:10px;
+ font-size:12px;font-weight:700;opacity:0;
+ transform:translateY(15px);transition:.3s;pointer-events:none;
+ box-shadow:0 0 25px #a855f755;
+}
+#toast.show{opacity:1;transform:translateY(0)}
+footer{text-align:center;color:#555367;font-size:10px;padding:35px 0 10px}
+@media(max-width:1000px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .two-col{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+ .sidebar{
+ top:auto;bottom:0;width:100%;height:67px;
+ padding:5px 4px;border-right:0;border-top:1px solid var(--border);
+ }
+ .logo,.menu-label,.sidebar-bottom{display:none}
+ .nav{display:flex;justify-content:space-around}
+ .nav button{
+ flex:1;flex-direction:column;justify-content:center;
+ gap:3px;font-size:9px;padding:8px 2px;margin:0;
+ }
+ .nav-icon{font-size:16px}
+ .main{margin:0;padding:22px 14px 90px;width:100%}
+ .topbar h1{font-size:20px}
+ .topbar p{font-size:10px}
+ .datebox{font-size:9px;padding:9px}
+ .hero{padding:23px}
+ .hero:before{right:-100px}
+ .stats{gap:9px}
+ .card{padding:15px}
+ .stat-value{font-size:23px}
+ .three-col{grid-template-columns:1fr}
+}
+
+/* ALEEM WELCOME INTRO */
+#introScreen{
+ position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+ overflow:hidden;background:#030207;color:#f7f5ff;
+ transition:opacity .9s ease,visibility .9s ease;
+}
+#introScreen.hide{opacity:0;visibility:hidden;pointer-events:none}
+#introScreen:before,#introScreen:after{
+ content:"";position:absolute;width:360px;height:360px;border-radius:50%;
+ filter:blur(100px);opacity:.28;pointer-events:none;
+}
+#introScreen:before{background:#9333ea;top:-170px;left:-120px;animation:introFloat 6s ease-in-out infinite alternate}
+#introScreen:after{background:#00e5ff;right:-180px;bottom:-180px;animation:introFloat 7s ease-in-out infinite alternate-reverse}
+.intro-glow{position:absolute;width: min(70vw,650px);height:min(70vw,650px);border:1px solid #a855f72b;border-radius:50%;box-shadow:0 0 0 45px #a855f70a,0 0 0 95px #00e5ff08, inset 0 0 80px #a855f70d;animation:introPulse 4s ease-in-out infinite}
+.intro-content{position:relative;z-index:1;width:min(90%,620px);text-align:center;padding:35px 15px;animation:introRise 1.1s cubic-bezier(.2,.8,.2,1) both}
+.intro-logo{font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:-2px}
+.intro-logo span{color:#c084fc;text-shadow:0 0 25px #a855f7}
+.intro-line{width:0;height:2px;margin:18px auto 22px;background:linear-gradient(90deg,transparent,#a855f7,#00e5ff,transparent);box-shadow:0 0 18px #a855f7;animation:introLine 1s .35s ease forwards}
+.intro-small{font-size:10px;letter-spacing:4px;color:#8b87a0;margin-bottom:22px}
+.welcome-text{font-size:clamp(32px,7vw,66px);font-weight:900;letter-spacing:-2px;line-height:1.1}
+.welcome-text span{background:linear-gradient(100deg,#c084fc,#ec4899,#00e5ff);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}
+.intro-subtitle{font-size:11px;letter-spacing:3px;color:#aaa6bb;margin-top:17px}
+.intro-loader{width:min(290px,75%);height:4px;margin:42px auto 13px;background:#211b2e;border-radius:20px;overflow:hidden}
+#introProgress{height:100%;width:0;background:linear-gradient(90deg,#9333ea,#ec4899,#00e5ff);box-shadow:0 0 14px #a855f7;transition:width .08s linear}
+.loading-text{font-size:9px;letter-spacing:2px;color:#858398;min-height:14px}
+#enterButton{opacity:0;transform:translateY(10px);pointer-events:none;margin-top:28px;padding:13px 22px;border:1px solid #b879ff88;border-radius:9px;background:linear-gradient(110deg,#7729c7,#b52a9b);color:white;font-size:10px;font-weight:800;letter-spacing:1.5px;box-shadow:0 0 25px #a855f744;transition:.35s}
+#enterButton.ready{opacity:1;transform:translateY(0);pointer-events:auto}
+#enterButton:hover{transform:translateY(-3px);box-shadow:0 0 35px #a855f7a0}
+.intro-footer{position:absolute;bottom:24px;left:0;right:0;text-align:center;color:#514b63;font-size:9px;letter-spacing:2px}
+@keyframes introRise{from{opacity:0;transform:translateY(25px);filter:blur(8px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes introLine{to{width:180px}}
+@keyframes introPulse{50%{transform:scale(1.06);opacity:.65}}
+@keyframes introFloat{to{transform:translate(70px,45px) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){#introScreen *,#introScreen:before,#introScreen:after{animation:none!important;transition:none!important}.intro-line{width:180px}#enterButton{opacity:1;transform:none;pointer-events:auto}}
+
+</style>
+</head>
+<body>
+
+<div id="introScreen" aria-label="LIFEOS welcome screen">
+ <div class="intro-glow"></div>
+ <div class="intro-content">
+  <div class="intro-logo">LIFE<span>OS.</span></div>
+  <div class="intro-line"></div>
+  <p class="intro-small">YOUR PERSONAL UNIVERSE</p>
+  <h1 class="welcome-text">WELCOME <span>ALEEM</span></h1>
+  <p class="intro-subtitle">YOUR JOURNEY STARTS NOW.</p>
+  <div class="intro-loader"><div id="introProgress"></div></div>
+  <p class="loading-text" id="loadingText">INITIALIZING EXPERIENCE...</p>
+  <button id="enterButton" type="button" onclick="enterApp()">ENTER LIFEOS ↗</button>
+ </div>
+ <div class="intro-footer">LIFEOS SYSTEM · VERSION 3.0</div>
+</div>
+
+
+<div class="app">
+<aside class="sidebar">
+ <div class="logo">LIFE<span>OS.</span></div>
+ <div class="menu-label">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><span class="nav-icon">◈</span>Dashboard</button>
+  <button data-page="fitness"><span class="nav-icon">⚡</span>Fitness</button>
+  <button data-page="habits"><span class="nav-icon">✓</span>Habits</button>
+  <button data-page="planner"><span class="nav-icon">▤</span>Planner</button>
+  <button data-page="progress"><span class="nav-icon">◉</span>Progress</button>
+ </nav>
+ <div class="sidebar-bottom">
+  <div class="profile">
+   <div class="avatar">L</div>
+   <div><b style="font-size:12px">My LIFEOS</b><small>Personal dashboard</small></div>
+  </div>
+ </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div>
+  <h1 id="greeting">Welcome back 👋</h1>
+  <p>Your life. Your goals. Your progress.</p>
+ </div>
+ <div class="datebox" id="today"></div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+ <div class="hero">
+  <div class="hero-content">
+   <div class="eyebrow">✦ YOUR PERSONAL COMMAND CENTER</div>
+   <h2>LEVEL UP YOUR LIFE.</h2>
+   <p>Focus on progress. Stay consistent. Become better every day.</p>
+   <div class="hero-actions">
+    <button class="btn" onclick="navigate('fitness')">Start training ↗</button>
+    <button class="btn secondary" onclick="navigate('planner')">Plan your day</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="grid stats">
+  <div class="card"><div class="stat-icon">💪</div><div class="stat-label">WORKOUTS</div><div class="stat-value" id="statWorkouts">0</div><div class="stat-note">Sessions recorded</div></div>
+  <div class="card"><div class="stat-icon">💧</div><div class="stat-label">WATER INTAKE</div><div class="stat-value" id="statWater">0</div><div class="stat-note">Glasses today</div></div>
+  <div class="card"><div class="stat-icon">🔥</div><div class="stat-label">HABITS DONE</div><div class="stat-value" id="statHabits">0/5</div><div class="stat-note">Daily consistency</div></div>
+  <div class="card"><div class="stat-icon">🎯</div><div class="stat-label">TASKS DONE</div><div class="stat-value" id="statTasks">0</div><div class="stat-note">Tasks completed</div></div>
+ </div>
+
+ <div class="grid two-col">
+  <div class="card">
+   <div class="section-head"><h3>Daily habits</h3><small id="habitPercent">0% completed</small></div>
+   <div class="progress-track"><div class="progress-fill" id="habitBar"></div></div>
+   <div id="dashHabits"></div>
+  </div>
+  <div class="card">
+   <div class="section-head"><h3>Water tracker 💧</h3><small>Daily hydration</small></div>
+   <div class="water-big" id="waterNumber">0</div>
+   <p class="muted">Glasses recorded today</p>
+   <div class="progress-track"><div class="progress-fill" id="waterBar"></div></div>
+   <p class="muted" id="waterGoalText">0 of 8 glasses</p>
+   <div class="row">
+    <button class="btn" onclick="changeWater(1)">+ Add glass</button>
+    <button class="small-btn" onclick="changeWater(-1)">− Remove</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="grid two-col">
+  <div class="card">
+   <div class="section-head"><h3>Weekly activity</h3><small>Workout sessions</small></div>
+   <div class="chart-wrap"><canvas id="weeklyChart"></canvas></div>
+  </div>
+  <div class="card">
+   <div class="section-head"><h3>Today's tasks</h3><button class="small-btn" onclick="navigate('planner')">View all →</button></div>
+   <div id="dashTasks"></div>
+  </div>
+ </div>
+</section>
+
+<!-- FITNESS -->
+<section class="page" id="fitness">
+ <div class="section-head"><h3>Fitness center ⚡</h3><small>Your training journal</small></div>
+ <div class="hero">
+  <div class="hero-content">
+   <div class="eyebrow">TRAIN SMART · STAY CONSISTENT</div>
+   <h2>STRONGER EVERY DAY.</h2>
+   <p>Every workout is another step forward.</p>
+  </div>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <h3 style="font-size:14px;margin-bottom:20px">Log your workout</h3>
+   <div class="field-wrap"><label class="field">Workout name</label><input id="workoutName" type="text" placeholder="e.g. Chest and Triceps"></div>
+   <div class="field-wrap"><label class="field">Duration (minutes)</label><input id="workoutDuration" type="number" min="1" max="600" placeholder="45"></div>
+   <button class="btn" onclick="addWorkout()">Save workout +</button>
+  </div>
+  <div class="card">
+   <h3 style="font-size:14px;margin-bottom:20px">Training summary</h3>
+   <div class="stat-value" id="fitnessTotal">0</div>
+   <p class="muted">Total workouts logged</p>
+   <div style="margin-top:22px">
+    <div class="stat-label">TOTAL TRAINING TIME</div>
+    <div class="stat-value" id="fitnessMinutes">0 min</div>
+   </div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:17px">
+  <div class="section-head"><h3>Workout history</h3><small>Latest sessions first</small></div>
+  <div id="workoutHistory"></div>
+ </div>
+</section>
+
+<!-- HABITS -->
+<section class="page" id="habits">
+ <div class="section-head"><h3>Daily habits ✓</h3><small>Build consistency</small></div>
+ <div class="hero"><div class="hero-content">
+  <div class="eyebrow">YOUR DAILY ROUTINE</div>
+  <h2>DISCIPLINE BUILDS RESULTS.</h2>
+  <p>Complete your habits and build a routine that works.</p>
+ </div></div>
+ <div class="grid two-col">
+  <div class="card">
+   <div class="section-head"><h3>Daily checklist</h3><small id="habitPercent2">0%</small></div>
+   <div class="progress-track"><div class="progress-fill" id="habitBar2"></div></div>
+   <div id="allHabits"></div>
+  </div>
+  <div class="card">
+   <h3 style="font-size:14px;margin-bottom:20px">Today's achievement</h3>
+   <div class="ring-wrap">
+    <div class="ring">
+     <svg viewBox="0 0 100 100">
+      <defs><linearGradient id="ringGradient"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#00e5ff"/></linearGradient></defs>
+      <circle class="track" cx="50" cy="50" r="45"/>
+      <circle class="value" id="habitRing" cx="50" cy="50" r="45"/>
+     </svg>
+     <div class="ring-center" id="ringText">0%</div>
+    </div>
+    <div><b id="ringCount">0 / 5</b><p class="muted">Habits completed today</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PLANNER -->
+<section class="page" id="planner">
+ <div class="section-head"><h3>Life planner ▤</h3><small>Organize your day</small></div>
+ <div class="hero"><div class="hero-content">
+  <div class="eyebrow">TAKE CONTROL OF YOUR TIME</div>
+  <h2>MAKE IT HAPPEN.</h2>
+  <p>Write down your priorities and get things done.</p>
+ </div></div>
+ <div class="card">
+  <h3 style="font-size:14px;margin-bottom:18px">Create a task</h3>
+  <div class="field-wrap"><input type="text" id="taskInput" placeholder="What do you need to accomplish?"></div>
+  <button class="btn" onclick="addTask()">Add task +</button>
+  <div style="height:20px"></div>
+  <div class="section-head"><h3>Your task list</h3><small id="taskSummary">0 tasks</small></div>
+  <div id="allTasks"></div>
+ </div>
+</section>
+
+<!-- PROGRESS -->
+<section class="page" id="progress">
+ <div class="section-head"><h3>Your progress ◉</h3><small>All-time overview</small></div>
+ <div class="hero"><div class="hero-content">
+  <div class="eyebrow">YOUR JOURNEY SO FAR</div>
+  <h2>EVERY STEP COUNTS.</h2>
+  <p>See the work you have put into becoming better.</p>
+ </div></div>
+ <div class="grid stats">
+  <div class="card"><div class="stat-icon">💪</div><div class="stat-label">TOTAL WORKOUTS</div><div class="stat-value" id="progressWorkouts">0</div></div>
+  <div class="card"><div class="stat-icon">⏱️</div><div class="stat-label">TRAINING TIME</div><div class="stat-value" id="progressMinutes">0</div></div>
+  <div class="card"><div class="stat-icon">✓</div><div class="stat-label">TASKS COMPLETED</div><div class="stat-value" id="progressTasks">0</div></div>
+  <div class="card"><div class="stat-icon">🏆</div><div class="stat-label">HABITS TODAY</div><div class="stat-value" id="progressHabits">0/5</div></div>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <div class="section-head"><h3>Workout activity</h3><small>Last 7 days</small></div>
+   <div class="chart-wrap"><canvas id="progressChart"></canvas></div>
+  </div>
+  <div class="card">
+   <h3 style="font-size:14px;margin-bottom:18px">Achievements</h3>
+   <div id="achievements"></div>
+  </div>
+ </div>
+</section>
+
+<footer>LIFEOS · BUILT FOR YOUR NEXT LEVEL</footer>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+const HABITS=[
+ "Exercise or move your body",
+ "Drink enough water",
+ "Read or learn something",
+ "Get enough sleep",
+ "Plan your day"
+];
+
+const KEY="LIFEOS_NEON_COMPLETE_V1";
+const dateKey=()=>{
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+};
+
+function freshData(){
+ return {date:dateKey(),water:0,habits:[],tasks:[],workouts:[]};
+}
+
+function load(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY));
+  if(!saved || typeof saved!=="object")return freshData();
+  if(!saved.daily || saved.daily.date!==dateKey()){
+   saved.daily={date:dateKey(),water:0,habits:[]};
+  }
+  return {
+   daily:saved.daily,
+   tasks:Array.isArray(saved.tasks)?saved.tasks:[],
+   workouts:Array.isArray(saved.workouts)?saved.workouts:[]
+  };
+ }catch(e){return freshData();}
+}
+
+let data=load();
+if(!data.daily)data={daily:{date:dateKey(),water:0,habits:[]},tasks:[],workouts:[]};
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+function toast(message){
+ const t=document.getElementById("toast");
+ t.textContent=message;t.classList.add("show");
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+function navigate(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+ render();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".nav button").forEach(b=>{
+ b.addEventListener("click",()=>navigate(b.dataset.page));
+});
+
+function changeWater(n){
+ data.daily.water=Math.max(0,Math.min(100,data.daily.water+n));
+ save();render();
+}
+
+function toggleHabit(i){
+ const list=data.daily.habits;
+ data.daily.habits=list.includes(i)?list.filter(x=>x!==i):[...list,i];
+ save();render();
+ if(data.daily.habits.length===5)toast("All daily habits completed! 🏆");
+}
+
+function addTask(){
+ const input=document.getElementById("taskInput");
+ const name=input.value.trim();
+ if(!name)return toast("Enter a task first!");
+ data.tasks.push({name,done:false,id:crypto.randomUUID()});
+ input.value="";save();render();toast("Task added!");
+}
+
+function toggleTask(id){
+ const task=data.tasks.find(t=>t.id===id);
+ if(task)task.done=!task.done;
+ save();render();
+}
+
+function deleteTask(id){
+ data.tasks=data.tasks.filter(t=>t.id!==id);
+ save();render();toast("Task removed");
+}
+
+function addWorkout(){
+ const name=document.getElementById("workoutName").value.trim();
+ const duration=Number(document.getElementById("workoutDuration").value);
+ if(!name||!Number.isFinite(duration)||duration<1||duration>600){
+  return toast("Enter a valid workout and duration!");
+ }
+ data.workouts.unshift({
+  id:crypto.randomUUID(),
+  name,duration,
+  date:dateKey(),
+  time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})
+ });
+ document.getElementById("workoutName").value="";
+ document.getElementById("workoutDuration").value="";
+ save();render();toast("Workout saved! 💪");
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function habitHTML(){
+ return HABITS.map((h,i)=>`
+ <label class="habit">
+  <span>${h}</span>
+  <input type="checkbox" ${data.daily.habits.includes(i)?"checked":""} onchange="toggleHabit(${i})">
+ </label>`).join("");
+}
+
+function tasksHTML(){
+ return data.tasks.map(t=>`
+ <div class="list-item task ${t.done?"done":""}">
+  <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+  <span>${escapeHTML(t.name)}</span>
+  <button class="delete" aria-label="Delete task" onclick="deleteTask('${t.id}')">✕</button>
+ </div>`).join("")||'<div class="empty">No tasks yet. Add your first task!</div>';
+}
+
+function workoutsHTML(){
+ return data.workouts.map(w=>`
+ <div class="workout">
+  <div>💪 ${escapeHTML(w.name)}<small>${w.date} · ${w.time||""}</small></div>
+  <strong>${w.duration} min</strong>
+ </div>`).join("")||'<div class="empty">No workouts recorded yet.</div>';
+}
+
+function updateRing(percent){
+ const ring=document.getElementById("habitRing");
+ ring.style.strokeDashoffset=283-(283*percent/100);
+ document.getElementById("ringText").textContent=percent+"%";
+}
+
+function render(){
+ const completed=data.daily.habits.length;
+ const percent=Math.round(completed/HABITS.length*100);
+ const water=data.daily.water;
+ const tasksDone=data.tasks.filter(t=>t.done).length;
+ const totalMinutes=data.workouts.reduce((a,w)=>a+(Number(w.duration)||0),0);
+
+ document.getElementById("statWorkouts").textContent=data.workouts.length;
+ document.getElementById("statWater").textContent=water;
+ document.getElementById("statHabits").textContent=completed+"/5";
+ document.getElementById("statTasks").textContent=tasksDone;
+
+ document.getElementById("habitPercent").textContent=percent+"% completed";
+ document.getElementById("habitPercent2").textContent=percent+"% completed";
+ document.getElementById("habitBar").style.width=percent+"%";
+ document.getElementById("habitBar2").style.width=percent+"%";
+
+ document.getElementById("dashHabits").innerHTML=habitHTML();
+ document.getElementById("allHabits").innerHTML=habitHTML();
+
+ document.getElementById("waterNumber").textContent=water+" glasses";
+ document.getElementById("waterBar").style.width=Math.min(100,water/8*100)+"%";
+ document.getElementById("waterGoalText").textContent=water+" of 8 glasses";
+ document.getElementById("dashTasks").innerHTML=tasksHTML();
+ document.getElementById("allTasks").innerHTML=tasksHTML();
+ document.getElementById("taskSummary").textContent=tasksDone+" / "+data.tasks.length+" completed";
+
+ document.getElementById("fitnessTotal").textContent=data.workouts.length;
+ document.getElementById("fitnessMinutes").textContent=totalMinutes+" min";
+ document.getElementById("workoutHistory").innerHTML=workoutsHTML();
+
+ document.getElementById("progressWorkouts").textContent=data.workouts.length;
+ document.getElementById("progressMinutes").textContent=totalMinutes+" min";
+ document.getElementById("progressTasks").textContent=tasksDone;
+ document.getElementById("progressHabits").textContent=completed+"/5";
+
+ document.getElementById("ringCount").textContent=completed+" / 5";
+ updateRing(percent);
+
+ const achievements=[
+  ["🏁","First workout","Log your first training session",data.workouts.length>=1],
+  ["🔥","Consistency","Complete all five habits today",completed===5],
+  ["🎯","Task master","Complete your first task",tasksDone>=1],
+  ["💧","Hydration","Record eight glasses of water",water>=8],
+  ["⚡","Training time","Accumulate 300 minutes of training",totalMinutes>=300]
+ ];
+ document.getElementById("achievements").innerHTML=achievements.map(a=>`
+  <div class="achievement">
+   <div class="achievement-icon">${a[0]}</div>
+   <div style="flex:1"><b style="font-size:11px">${a[1]}</b><small>${a[2]}</small></div>
+   <span style="color:${a[3]?"#9eff75":"#777"}">${a[3]?"✓":"🔒"}</span>
+  </div>`).join("");
+
+ drawChart("weeklyChart");
+ drawChart("progressChart");
+}
+
+function drawChart(id){
+ const canvas=document.getElementById(id);
+ if(!canvas||!canvas.offsetWidth)return;
+ const rect=canvas.getBoundingClientRect();
+ const dpr=window.devicePixelRatio||1;
+ canvas.width=rect.width*dpr;
+ canvas.height=rect.height*dpr;
+ const ctx=canvas.getContext("2d");
+ ctx.scale(dpr,dpr);
+ const w=rect.width,h=rect.height;
+ const pad=24;
+ const days=[];
+ const labels=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+ for(let i=6;i>=0;i--){
+  const d=new Date();
+  d.setHours(12,0,0,0);
+  d.setDate(d.getDate()-i);
+  const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  days.push({key,label:labels[d.getDay()],value:data.workouts.filter(x=>x.date===key).length});
+ }
+ const max=Math.max(3,...days.map(x=>x.value));
+ const graphH=h-43;
+ const step=(w-pad*2)/7;
+ ctx.font="10px Inter";
+ days.forEach((day,i)=>{
+  const x=pad+i*step+step*.18;
+  const bw=step*.55;
+  const bh=day.value/max*(graphH-15);
+  const y=graphH-bh;
+  ctx.fillStyle="#252238";
+  ctx.beginPath();ctx.roundRect(x,5,bw,graphH-5,5);ctx.fill();
+  if(day.value>0){
+   const grad=ctx.createLinearGradient(0,y,0,graphH);
+   grad.addColorStop(0,"#00e5ff");
+   grad.addColorStop(1,"#a855f7");
+   ctx.fillStyle=grad;
+   ctx.shadowColor="#a855f7";
+   ctx.shadowBlur=12;
+   ctx.beginPath();ctx.roundRect(x,y,bw,bh,5);ctx.fill();
+   ctx.shadowBlur=0;
+  }
+  ctx.fillStyle="#858398";
+  ctx.textAlign="center";
+  ctx.fillText(day.label,x+bw/2,h-9);
+ });
+}
+
+function refreshDate(){
+ const d=new Date();
+ document.getElementById("today").textContent=d.toLocaleDateString("en-US",{
+  weekday:"short",month:"short",day:"numeric",year:"numeric"
+ });
+ const hr=d.getHours();
+ document.getElementById("greeting").textContent=
+  (hr<12?"Good morning":hr<18?"Good afternoon":"Good evening")+" 👋";
+}
+
+document.getElementById("taskInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")addTask();
+});
+window.addEventListener("resize",()=>{
+ clearTimeout(window.chartResize);
+ window.chartResize=setTimeout(()=>{
+  drawChart("weeklyChart");drawChart("progressChart");
+ },150);
+});
+
+refreshDate();
+render();
+
+
+// ALEEM WELCOME INTRO ANIMATION
+let introValue = 0;
+let introFinished = false;
+const introProgress = document.getElementById("introProgress");
+const enterButton = document.getElementById("enterButton");
+const loadingText = document.getElementById("loadingText");
+const introTimer = setInterval(() => {
+ introValue = Math.min(100, introValue + 2);
+ introProgress.style.width = introValue + "%";
+ if (introValue >= 100) {
+  clearInterval(introTimer);
+  loadingText.textContent = "SYSTEM READY · WELCOME ALEEM";
+  enterButton.classList.add("ready");
+  introFinished = true;
+ }
+}, 35);
+function enterApp() {
+ if (!introFinished) return;
+ const screen = document.getElementById("introScreen");
+ screen.classList.add("hide");
+ setTimeout(() => screen.remove(), 950);
+}
+
+</script>
+<script>
+// Installable/offline support for LIFEOS
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => {
+      console.log('Offline support could not be enabled:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
